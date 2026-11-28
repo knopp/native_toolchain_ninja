@@ -176,10 +176,10 @@ final class NinjaBuildGenerator {
             ? _codeConfig.iOS.targetSdk.toString()
             : null,
         'iosTargetVersion': targetOS == OS.iOS
-            ? _codeConfig.iOS.targetVersion.toString()
+            ? _codeConfig.iOS.deploymentVersion.toString()
             : null,
         'macOSTargetVersion': targetOS == OS.macOS
-            ? _codeConfig.macOS.targetVersion.toString()
+            ? _codeConfig.macOS.deploymentVersion.toString()
             : null,
         'cCompiler': cCompiler == null
             ? null
@@ -566,13 +566,13 @@ final class NinjaBuildGenerator {
     }
     if (_codeConfig.targetOS == OS.macOS) {
       args.add('--target=${_appleMacTargets[architecture]!}');
-      args.add('-mmacos-version-min=${_codeConfig.macOS.targetVersion}');
+      args.add('-mmacos-version-min=${_codeConfig.macOS.deploymentVersion}');
     }
     if (_codeConfig.targetOS == OS.iOS) {
       final appleTarget =
           _appleIosTargets[architecture]![_codeConfig.iOS.targetSdk]!;
       args.add('--target=$appleTarget');
-      args.add('-mios-version-min=${_codeConfig.iOS.targetVersion}');
+      args.add('-mios-version-min=${_codeConfig.iOS.deploymentVersion}');
       args.add('-isysroot');
       args.add(
         (await _resolveAppleSdk(
