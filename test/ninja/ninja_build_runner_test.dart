@@ -32,4 +32,56 @@ void main() {
       );
     },
   );
+
+  group('compile_commands.json local package detection', () {
+    NinjaBuildRunner runnerFor({
+      required Uri buildFile,
+      required Uri packageRoot,
+    }) => NinjaBuildRunner(
+      buildFile: buildFile,
+      ninjaExecutable: Uri.file('/usr/bin/ninja'),
+      packageRoot: packageRoot,
+      logger: null,
+    );
+
+    test('true for standalone package build inside packageRoot', () {
+      final runner = runnerFor(
+        buildFile: Uri.file(
+          '/workspace/my_pkg/.dart_tool/hooks_runner/shared/my_pkg/build/abc/build.ninja',
+        ),
+        packageRoot: Uri.directory('/workspace/my_pkg'),
+      );
+      expect(runner.shouldWriteCompileCommandsForTesting, isTrue);
+    });
+
+    test('true for pub workspace member package', () {
+      final runner = runnerFor(
+        buildFile: Uri.file(
+          '/workspace/.dart_tool/hooks_runner/shared/my_pkg/build/abc/build.ninja',
+        ),
+        packageRoot: Uri.directory('/workspace/packages/my_pkg'),
+      );
+      expect(runner.shouldWriteCompileCommandsForTesting, isTrue);
+    });
+
+    test('false for external pub-cache package', () {
+      final runner = runnerFor(
+        buildFile: Uri.file(
+          '/workspace/.dart_tool/hooks_runner/shared/other/build/abc/build.ninja',
+        ),
+        packageRoot: Uri.directory(
+          '/Users/dev/.pub-cache/hosted/pub.dev/other-1.0.0',
+        ),
+      );
+      expect(runner.shouldWriteCompileCommandsForTesting, isFalse);
+    });
+
+    test('false for unrelated build directory without .dart_tool', () {
+      final runner = runnerFor(
+        buildFile: Uri.file('/tmp/out/build.ninja'),
+        packageRoot: Uri.directory('/workspace/packages/my_pkg'),
+      );
+      expect(runner.shouldWriteCompileCommandsForTesting, isFalse);
+    });
+  });
 }
