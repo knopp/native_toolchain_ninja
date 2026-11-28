@@ -125,7 +125,7 @@ void main() {
                   : .static,
               iOS: IOSCodeConfig(
                 targetSdk: targetIOSSdk,
-                targetVersion: flutteriOSHighestBestEffort,
+                deploymentVersion: AppleVersion(flutteriOSHighestBestEffort),
               ),
               cCompiler: cCompiler,
             ),
@@ -269,7 +269,7 @@ Future<Uri> buildLib(
             : .static,
         iOS: IOSCodeConfig(
           targetSdk: IOSSdk.iPhoneOS,
-          targetVersion: targetIOSVersion,
+          deploymentVersion: AppleVersion(targetIOSVersion),
         ),
         cCompiler: cCompiler,
       ),

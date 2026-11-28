@@ -53,7 +53,9 @@ void main() {
         CodeAssetExtension(
           targetOS: targetOS,
           macOS: targetOS == OS.macOS
-              ? MacOSCodeConfig(targetVersion: defaultMacOSVersion)
+              ? MacOSCodeConfig(
+                  deploymentVersion: AppleVersion(defaultMacOSVersion),
+                )
               : null,
           targetArchitecture: Architecture.current,
           linkModePreference: .dynamic,

@@ -176,10 +176,10 @@ final class NinjaBuildGenerator {
             ? _codeConfig.iOS.targetSdk.toString()
             : null,
         'iosTargetVersion': targetOS == OS.iOS
-            ? _codeConfig.iOS.targetVersion.toString()
+            ? _formatAppleVersion(_codeConfig.iOS.deploymentVersion)
             : null,
         'macOSTargetVersion': targetOS == OS.macOS
-            ? _codeConfig.macOS.targetVersion.toString()
+            ? _formatAppleVersion(_codeConfig.macOS.deploymentVersion)
             : null,
         'cCompiler': cCompiler == null
             ? null
@@ -565,14 +565,18 @@ final class NinjaBuildGenerator {
       args.add('--target=${_clangWindowsTargets[architecture]!}');
     }
     if (_codeConfig.targetOS == OS.macOS) {
+      final minVersion = _formatAppleVersion(
+        _codeConfig.macOS.deploymentVersion,
+      );
       args.add('--target=${_appleMacTargets[architecture]!}');
-      args.add('-mmacos-version-min=${_codeConfig.macOS.targetVersion}');
+      args.add('-mmacos-version-min=$minVersion');
     }
     if (_codeConfig.targetOS == OS.iOS) {
       final appleTarget =
           _appleIosTargets[architecture]![_codeConfig.iOS.targetSdk]!;
+      final minVersion = _formatAppleVersion(_codeConfig.iOS.deploymentVersion);
       args.add('--target=$appleTarget');
-      args.add('-mios-version-min=${_codeConfig.iOS.targetVersion}');
+      args.add('-mios-version-min=$minVersion');
       args.add('-isysroot');
       args.add(
         (await _resolveAppleSdk(
@@ -865,3 +869,7 @@ final _defaultCppLibraries = {
   OS.linux: 'stdc++',
   OS.macOS: 'c++',
 };
+
+String _formatAppleVersion(AppleVersion version) => version.patch == 0
+    ? '${version.major}.${version.minor}'
+    : '${version.major}.${version.minor}.${version.patch}';
