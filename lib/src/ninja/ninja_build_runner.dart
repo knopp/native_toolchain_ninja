@@ -59,7 +59,7 @@ final class NinjaBuildRunner {
 
   /// Writes `compile_commands.json` for local package builds.
   Future<void> _writeCompileCommandsIfLocalPackage() async {
-    if (!_isWithinPackageRoot(_workingDirectory, packageRoot)) {
+    if (!_isLocalPackage()) {
       return;
     }
     final result = await runProcess(
@@ -96,6 +96,9 @@ final class NinjaBuildRunner {
   Set<Uri> parseDependenciesForTesting(String stdout) =>
       _parseDependencies(stdout);
 
+  @visibleForTesting
+  bool get shouldWriteCompileCommandsForTesting => _isLocalPackage();
+
   bool _isDependencyLine(String line) =>
       line.isNotEmpty &&
       (line.codeUnitAt(0) == 0x20 || line.codeUnitAt(0) == 0x09);
@@ -112,7 +115,36 @@ final class NinjaBuildRunner {
       path.startsWith('\\') ||
       RegExp(r'^[A-Za-z]:[\\/]').hasMatch(path);
 
-  bool _isWithinPackageRoot(Uri child, Uri parent) {
+  bool _isLocalPackage() {
+    if (_isWithinDirectory(_workingDirectory, packageRoot)) {
+      return true;
+    }
+    final workspaceRoot = _workspaceRootFromWorkingDirectory();
+    return workspaceRoot != null &&
+        _isWithinDirectory(packageRoot, workspaceRoot);
+  }
+
+  /// Finds the root directory containing `.dart_tool` for [_workingDirectory],
+  /// which in a pub workspace is the workspace root rather than [packageRoot].
+  Uri? _workspaceRootFromWorkingDirectory() {
+    var current = Directory.fromUri(_workingDirectory).absolute;
+    while (true) {
+      final parent = current.parent;
+      if (parent.path == current.path) {
+        return null;
+      }
+      final name = current.uri.pathSegments.lastWhere(
+        (segment) => segment.isNotEmpty,
+        orElse: () => '',
+      );
+      if (name == '.dart_tool') {
+        return parent.uri;
+      }
+      current = parent;
+    }
+  }
+
+  bool _isWithinDirectory(Uri child, Uri parent) {
     final childPath = _normalizedDirectoryPath(child);
     final parentPath = _normalizedDirectoryPath(parent);
     return childPath.startsWith(parentPath);
