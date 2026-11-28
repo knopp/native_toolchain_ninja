@@ -182,7 +182,9 @@ void main() async {
                   ? .dynamic
                   : .static,
               cCompiler: chosenCCompiler,
-              macOS: MacOSCodeConfig(targetVersion: defaultMacOSVersion),
+              macOS: MacOSCodeConfig(
+                deploymentVersion: AppleVersion(defaultMacOSVersion),
+              ),
             ),
           );
         final buildInput = buildInputBuilder.build();
@@ -300,7 +302,9 @@ Future<Uri> buildLib(
         linkModePreference: linkMode == DynamicLoadingBundled()
             ? .dynamic
             : .static,
-        macOS: MacOSCodeConfig(targetVersion: targetMacOSVersion),
+        macOS: MacOSCodeConfig(
+          deploymentVersion: AppleVersion(targetMacOSVersion),
+        ),
         cCompiler: cCompiler,
       ),
     );

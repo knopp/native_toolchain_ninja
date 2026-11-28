@@ -18,7 +18,7 @@ import '../helpers.dart';
 void main() {
   final targetOS = OS.current;
   final macOSConfig = targetOS == OS.macOS
-      ? MacOSCodeConfig(targetVersion: defaultMacOSVersion)
+      ? MacOSCodeConfig(deploymentVersion: AppleVersion(defaultMacOSVersion))
       : null;
 
   for (final sanitizer in Sanitizer.values) {
